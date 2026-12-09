@@ -8,7 +8,7 @@
         if (root.dataset.imageLoading === "pending") delete root.dataset.imageLoading;
     }, 5000);
 
-    const knownThemes = new Set(["classic", "winter", "spring", "summer", "autumn", "67", "magic", "hello-kitty", "548", "robo548", "minions"]);
+    const knownThemes = new Set(["classic", "winter", "new-year", "spring", "summer", "autumn", "67", "magic", "hello-kitty", "548", "robo548", "minions"]);
     const configuration = document.querySelector('meta[name="site-themes"]');
     const enabled = configuration ? configuration.content.split(",") : [...knownThemes];
     const themes = new Set(["classic", ...enabled.filter(theme => knownThemes.has(theme))]);

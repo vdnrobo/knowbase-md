@@ -2,6 +2,7 @@ from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from datetime import datetime
 import hashlib
+import csv
 import html
 import hmac
 import mimetypes
@@ -17,6 +18,7 @@ import markdown
 import feedback
 import knowledge
 import learning_paths
+import motor_research
 from markdown.extensions import Extension
 from markdown.postprocessors import Postprocessor
 from markdown.preprocessors import Preprocessor
@@ -67,10 +69,11 @@ ARTICLES_DIR = "./articles"
 STATIC_DIR = "./static"
 ANNOUNCEMENT_FILE = "./announcement.md"
 FAVICON_FILE = "./favicon.ico"
-SITE_VERSION = "2.0.3"
+SITE_VERSION = "2.1.0"
 SITE_THEMES = (
     ("classic", "Классическая"),
     ("winter", "Зимняя"),
+    ("new-year", "Новогодняя"),
     ("spring", "Весенняя"),
     ("summer", "Летняя"),
     ("autumn", "Осенняя"),
@@ -1246,14 +1249,15 @@ class Handler(feedback.FeedbackMixin, BaseHTTPRequestHandler):
     def feedback_database_path(self):
         return os.path.join(os.path.dirname(os.path.abspath(ACTIVITY_DB_PATH)), "feedback.sqlite3")
 
-    def render_utility_page(self, title, body, status=200, headers=None):
+    def render_utility_page(self, title, body, status=200, headers=None, *, wide=False, extra_head=""):
+        container_class = "container article-container research-container" if wide else "container"
         self.send_html(f'''<!DOCTYPE html><html lang="ru"><head>
             <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
             <title>{html.escape(title)} — База знаний</title>
             <link rel="icon" href="/favicon.ico" type="image/x-icon">
-            {render_theme_bootstrap()}<link rel="stylesheet" href="/static/style.css">
+            {render_theme_bootstrap()}<link rel="stylesheet" href="/static/style.css">{extra_head}
             <script src="/static/site.js" defer></script></head><body>
-            <div class="container">{render_page_header()}<main><h1>{html.escape(title)}</h1>{body}</main>{render_site_footer()}</div>
+            <div class="{container_class}">{render_page_header()}<main><h1>{html.escape(title)}</h1>{body}</main>{render_site_footer()}</div>
             </body></html>''', status, headers)
 
     def end_headers(self):
@@ -1477,6 +1481,23 @@ class Handler(feedback.FeedbackMixin, BaseHTTPRequestHandler):
 
         if path == "/favicon.ico" and os.path.isfile(FAVICON_FILE):
             self.send_file(FAVICON_FILE, "image/x-icon")
+            return
+
+        if path == motor_research.ROUTE:
+            self.is_content_page = True
+            try:
+                data = motor_research.load_data(ARTICLES_DIR)
+            except (OSError, UnicodeError, ValueError, csv.Error) as error:
+                self.log_error("Motor research data unavailable: %s", error)
+                self.render_utility_page(motor_research.TITLE,
+                    '<p role="alert">Данные исследования временно недоступны. Проверьте наличие и формат CSV.</p>', status=503)
+                return
+            try:
+                self.track_visitor()
+            except (OSError, sqlite3.Error) as error:
+                self.log_error("Cannot update visitor statistics: %s", error)
+            self.render_utility_page(motor_research.TITLE, motor_research.render(data), wide=True,
+                extra_head='<link rel="stylesheet" href="/static/motor-research.css">')
             return
 
         # --- STATIC FILES ---

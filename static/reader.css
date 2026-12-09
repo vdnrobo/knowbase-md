@@ -34,6 +34,14 @@
 .quiz-option {display:flex;align-items:flex-start;gap:10px;padding:10px 0;min-height:44px;cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere;}
 .quiz-option input {flex:none;margin:4px 0 0;accent-color:var(--accent);}
 .quiz-actions {display:flex;gap:8px;flex-wrap:wrap;}
+.checklist-items {list-style:none;padding:0!important;margin:0;}
+.checklist-item {display:grid;grid-template-columns:24px minmax(0,1fr);align-items:start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.checklist-item input[type=checkbox] {width:22px;height:22px;margin:3px 0 0;accent-color:var(--accent);cursor:pointer;}
+.checklist-item input:focus-visible {outline:2px solid var(--accent);outline-offset:3px;}
+.checklist-text {padding:0;cursor:pointer;}
+.checklist-item.is-complete .checklist-text {color:var(--muted);}
+.checklist-progress {color:var(--muted);font-variant-numeric:tabular-nums;}
+.checklist-storage-status {color:var(--danger);font-size:.9rem;}
 .quiz-block details {margin-top:14px;}
 .quiz-block summary {cursor:pointer;color:var(--accent-dark);min-height:32px;}
 .feedback-message {white-space:pre-wrap;overflow-wrap:anywhere;}

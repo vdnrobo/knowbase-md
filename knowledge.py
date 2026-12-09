@@ -127,8 +127,8 @@ def load_glossary(directory):
 
 
 def validate_quiz(config):
-    if not isinstance(config, dict) or config.get('type') not in ('choice', 'exercise'):
-        raise ValueError('type must be choice or exercise')
+    if not isinstance(config, dict) or config.get('type') not in ('choice', 'exercise', 'checklist'):
+        raise ValueError('type must be choice, exercise or checklist')
     result = {'type': config['type']}
     for field in ('question', 'hint', 'answer'):
         value = config.get(field, '')
@@ -137,6 +137,28 @@ def validate_quiz(config):
         result[field] = value.strip()
     if not result['question']:
         raise ValueError('question is required')
+    if result['type'] == 'checklist':
+        identifier = config.get('id')
+        if not isinstance(identifier, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}', identifier):
+            raise ValueError('checklist id must contain 1 to 80 letters, digits, hyphens or underscores')
+        items = config.get('items')
+        if not isinstance(items, list) or not 1 <= len(items) <= 100:
+            raise ValueError('checklist needs 1 to 100 items')
+        item_ids = set()
+        clean_items = []
+        for item in items:
+            if not isinstance(item, dict):
+                raise ValueError('checklist items need id and text')
+            item_id, text = item.get('id'), item.get('text')
+            if not isinstance(item_id, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}', item_id):
+                raise ValueError('invalid checklist item id')
+            if item_id in item_ids:
+                raise ValueError('checklist item ids must be unique')
+            if not isinstance(text, str) or not text.strip() or len(text) > 4000:
+                raise ValueError('checklist item text must contain 1 to 4000 characters')
+            item_ids.add(item_id)
+            clean_items.append({'id': item_id, 'text': text.strip()})
+        result.update(id=identifier, items=clean_items)
     if result['type'] == 'choice':
         options, correct = config.get('options'), config.get('correct')
         if not isinstance(options, list) or not 2 <= len(options) <= 10:
@@ -183,12 +205,18 @@ def render_quiz_markdown(text):
 def render_quiz(config):
     config = validate_quiz(config)
     escaped = lambda value: html.escape(value, quote=True)
-    label = 'Вопрос' if config['type'] == 'choice' else 'Задание'
+    label = {'choice': 'Вопрос', 'exercise': 'Задание', 'checklist': 'Чек-лист'}[config['type']]
     body = f'<p class="quiz-label">{label}</p><div class="quiz-question quiz-text">{render_quiz_markdown(config["question"])}</div>'
     if config['type'] == 'choice':
         body += '<ol class="quiz-options">' + ''.join(
             f'<li>{escaped(option)}</li>' for option in config['options']
         ) + '</ol>'
+    elif config['type'] == 'checklist':
+        body += '<ul class="checklist-items">' + ''.join(
+            f'<li class="checklist-item"><input type="checkbox" aria-label="{escaped(item["text"])}">'
+            f'<div class="quiz-text checklist-text">{render_quiz_markdown(item["text"])}</div></li>'
+            for item in config['items']
+        ) + '</ul>'
     for key, label in (('hint', 'Подсказка'), ('answer', 'Ответ')):
         text = config[key]
         prefix = ''

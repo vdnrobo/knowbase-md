@@ -111,6 +111,37 @@ html[data-image-loading] .season-background:not([data-corner-ready])::after {
     --theme-corner-position: 45.921450% 95.151515%;
 }
 
+:root[data-theme="new-year"] {
+    --page-bg: #f5faf8;
+    --surface-soft: #edf5ef;
+    --surface-muted: #fafcfb;
+    --text: #293c35;
+    --heading: #243e31;
+    --muted: #5d7066;
+    --accent: #326d50;
+    --accent-dark: #23523b;
+    --accent-soft: #e1eee5;
+    --link-color: #a13e50;
+    --border: #cbded2;
+    --border-strong: #90b29d;
+    --shadow: rgba(34, 79, 55, 0.1);
+    --nav-bg: rgba(255, 255, 255, 0.96);
+    --theme-pattern: url("/static/themes/new-year.png");
+    --theme-pattern-secondary: url("/static/themes/new-year-stars.png");
+    --theme-pattern-filter: none;
+    --theme-opacity: 0.22;
+    --theme-secondary-opacity: 0.26;
+    --theme-cell-size: 288px;
+    --theme-cell-mobile: 240px;
+    --theme-duration: 100s;
+    --theme-drift-x: var(--theme-tile-size);
+    --theme-drift-y: var(--theme-tile-size);
+    --theme-corner: url("/static/themes/corners/new-year.png");
+    --theme-corner-aspect: 0.63938789;
+    --theme-corner-size: 106.555671% 102.195609%;
+    --theme-corner-position: 49.206349% 60.606061%;
+}
+
 :root[data-theme="spring"] {
     --page-bg: #fff4f8;
     --surface-soft: #fceaf2;
@@ -154,9 +185,9 @@ html[data-image-loading] .season-background:not([data-corner-ready])::after {
     --theme-cell-size: 256px;
     --theme-cell-mobile: 216px;
     --theme-corner: url("/static/themes/corners/summer.png");
-    --theme-corner-aspect: 0.98401421;
-    --theme-corner-size: 109.657040% 115.008881%;
-    --theme-corner-position: 36.448598% 74.556213%;
+    --theme-corner-aspect: 0.98148148;
+    --theme-corner-size: 109.164420% 114.197531%;
+    --theme-corner-position: 36.274510% 75.776398%;
     --theme-drift-x: var(--theme-tile-size);
     --theme-drift-y: 0px;
 }
@@ -179,9 +210,9 @@ html[data-image-loading] .season-background:not([data-corner-ready])::after {
     --theme-cell-size: 256px;
     --theme-cell-mobile: 216px;
     --theme-corner: url("/static/themes/corners/autumn.png");
-    --theme-corner-aspect: 0.55934516;
-    --theme-corner-size: 124.878049% 104.774898%;
-    --theme-corner-position: 10.294118% 52.857143%;
+    --theme-corner-aspect: 0.56135593;
+    --theme-corner-size: 123.671498% 104.135593%;
+    --theme-corner-position: 9.183673% 54.098361%;
     --theme-drift-x: var(--theme-tile-size);
 }
 
@@ -284,9 +315,9 @@ html[data-image-loading] .season-background:not([data-corner-ready])::after {
     --theme-opacity: 0.18;
     --theme-pattern: url("/static/themes/548.png");
     --theme-corner: url("/static/themes/corners/548.png");
-    --theme-corner-aspect: 0.45290581;
-    --theme-corner-size: 151.032448% 102.605210%;
-    --theme-corner-position: 45.953757% 66.666667%;
+    --theme-corner-aspect: 0.46087533;
+    --theme-corner-size: 147.338129% 101.856764%;
+    --theme-corner-position: 45.592705% 71.428571%;
     --theme-cell-size: 256px;
     --theme-cell-mobile: 224px;
     --theme-drift-x: var(--theme-tile-size);
@@ -310,9 +341,9 @@ html[data-image-loading] .season-background:not([data-corner-ready])::after {
     --theme-opacity: 0.14;
     --theme-pattern: url("/static/themes/robo548.svg");
     --theme-corner: url("/static/themes/corners/robo548.png");
-    --theme-corner-aspect: 0.53180843;
-    --theme-corner-size: 137.634409% 109.792709%;
-    --theme-corner-position: 49.642857% 64.963504%;
+    --theme-corner-aspect: 0.53731343;
+    --theme-corner-size: 135.449735% 109.168443%;
+    --theme-corner-position: 49.253731% 66.666667%;
     --theme-cell-size: 256px;
     --theme-cell-mobile: 224px;
     --theme-drift-x: var(--theme-tile-size);
@@ -380,13 +411,15 @@ html[data-theme]:not([data-theme="classic"]) .season-background {
     animation: season-drift var(--theme-duration) linear infinite;
 }
 
-/* Restart both mixed layers together when theme 67 is selected. */
+/* Keep alternating motifs on two synchronized, half-cell-offset layers. */
+html[data-theme="new-year"] .season-background::before,
 html[data-theme="67"] .season-background::before {
     background-image: var(--theme-pattern);
     background-position: 0 0;
     animation-name: season-mixed-drift;
 }
 
+html[data-theme="new-year"] .season-background-secondary,
 html[data-theme="67"] .season-background-secondary {
     display: block;
     position: absolute;
@@ -424,6 +457,24 @@ html[data-theme="67"] .season-background-secondary {
         right: 8px;
     }
 
+    html[data-theme="67"] .season-background::after {
+        right: 8px;
+        bottom: 8px;
+    }
+
+    html[data-theme="67"] .article-page .season-background::after {
+        bottom: 71px;
+    }
+
+    html[data-theme="new-year"] .season-background::after {
+        right: 8px;
+        bottom: 20px;
+    }
+
+    html[data-theme="new-year"] .article-page .season-background::after {
+        bottom: 83px;
+    }
+
     html[data-theme="spring"] .season-background::after {
         transform: scaleX(-1);
     }
@@ -446,6 +497,68 @@ html[data-theme="67"] .season-background-secondary {
 
     html:is([data-theme="hello-kitty"], [data-theme="548"], [data-theme="robo548"], [data-theme="minions"]) .article-page .season-background::after {
         bottom: 63px;
+    }
+}
+
+@media screen {
+    html[data-theme="new-year"] body::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        height: 44px;
+        z-index: -1;
+        pointer-events: none;
+        background: url("/static/themes/new-year-garland.svg") repeat-x center top / 384px 44px;
+    }
+
+    html[data-theme="new-year"] .container {
+        margin-top: 60px;
+    }
+
+    html[data-theme="new-year"] body {
+        padding-bottom: 56px;
+    }
+
+    html[data-theme="new-year"] body.article-page {
+        padding-bottom: 148px;
+    }
+
+    html[data-theme="new-year"] body::after,
+    html[data-theme="new-year"] .article-bottom-nav::before {
+        content: "";
+        height: 56px;
+        pointer-events: none;
+        background: url("/static/themes/new-year-snow.svg") repeat-x center bottom / 640px 56px;
+    }
+
+    html[data-theme="new-year"] body::after {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 5;
+    }
+
+    html[data-theme="new-year"] body.article-page::after {
+        content: none;
+    }
+
+    html[data-theme="new-year"] .article-bottom-nav::before {
+        position: absolute;
+        inset: auto 0 100%;
+    }
+}
+
+@media screen and (min-width: 1200px) {
+    html[data-theme="new-year"] .home-layout {
+        margin-top: 60px;
+    }
+
+    html[data-theme="new-year"] .home-content {
+        margin-top: 0;
+    }
+
+    html[data-theme="new-year"] .home-sidebar {
+        top: 60px;
+        max-height: calc(100vh - 84px);
     }
 }
 

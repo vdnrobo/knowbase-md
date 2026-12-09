@@ -39,6 +39,24 @@
     --nav-bg: rgba(24, 35, 43, .96);
 }
 
+:root[data-theme="new-year"][data-color-mode="dark"] {
+    --page-bg: #121b18;
+    --surface: #1c2923;
+    --surface-soft: #25372c;
+    --surface-muted: #17231d;
+    --heading: #f4f7ed;
+    --text: #e3ece4;
+    --muted: #b0c3b6;
+    --accent: #a1d0ac;
+    --accent-dark: #d0e8c8;
+    --accent-soft: #324a38;
+    --link-color: #f0b4bd;
+    --border: #405b48;
+    --border-strong: #789980;
+    --nav-bg: rgba(28, 41, 35, .96);
+    --theme-pattern-filter: none;
+}
+
 :root[data-theme="spring"][data-color-mode="dark"],
 :root[data-theme="hello-kitty"][data-color-mode="dark"] {
     --page-bg: #1b1319;

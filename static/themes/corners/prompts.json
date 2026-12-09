@@ -8,9 +8,16 @@
     "2026-11-24": {
       "548": "Edit target: the existing director figurine in the attached local reference. Redraw the SAME full-body figurine in a MUCH SIMPLER, lighter, flat 2D cartoon style. Identity and pose invariants: older bald man with gray eyebrows and a small gray mustache, oversized rounded-square collectible-figure head, simple black eyes; white shirt, light blue tie, navy trousers, black shoes; one hand in trouser pocket, other hand holding a dark jacket over his shoulder, watch on that wrist. Keep exact relaxed pose and friendly neutral expression. Make ALL contours very thin and delicate, about one quarter of current heavy outline width. Use flat opaque colors, only a few small purposeful internal lines. Remove wrinkles, dense eyebrow and mustache texture, shiny eyes and every 3D shading gradient. Crucially REMOVE ALL colored hazy glow outside the silhouette: background must be genuinely alpha=0 everywhere outside the man, no shadow or halos. Fully opaque white shirt and skin. Whole head and shoes visible, near-tight portrait composition with a small transparent safety margin. No props beyond the existing jacket and watch, no text, no packaging, no thick border, no checkerboard.",
       "robo548": "Edit target: the Arduino Nano image supplied as the local reference. Redraw the SAME classic Arduino Nano board as a simplified flat 2D cartoon, not a photographic or 3D illustration. Preserve the narrow blue board, silver mini-USB socket at TOP, central square dark chip, two rows of gold pins, small reset button, whole portrait orientation and gentle existing lean. All outline strokes must be thin delicate charcoal gray about one quarter of their current thickness. Simplify components into friendly rounded rectangles and a few clean lines. PCB is one flat medium-blue region, metal is flat light gray, pins flat muted gold. No shine, gradients, bevels, surface texture, intricate traces or dense pin lettering. No face or anthropomorphic limbs. Crucially remove ALL diffuse haze around the board: genuinely alpha=0 outside the exact board and pins, no glow, shadow or colored blur. Whole USB socket and all pins visible, near-tight portrait framing with a small transparent margin. Clean flat cartoon icon illustration suitable for a minimal website corner, full opaque board on transparent background, no other objects, no text, no thick sticker border, no checkerboard."
+    },
+    "2026-11-27": {
+      "548": "Outline-only edit of the existing director figurine using image_gen: continuous moderately thicker charcoal contours (about 7-9px at 1024px source width) for legibility at 80-140px display width. Preserve identity, full-body relaxed pose, white shirt, blue tie, navy trousers, jacket and watch.",
+      "summer": "Outline-only edit of the existing beach umbrella using image_gen: continuous moderately thicker dark brown contours (about 8px at 1024px width), retaining the canopy geometry, tilt, pole and alternating golden yellow/coral pink panels.",
+      "autumn": "Outline-only edit of the existing streetlamp using image_gen: continuous moderately thicker charcoal-brown outlines (about 8px at 1024px width) and readable rain strokes (about 6px). Preserve lamp geometry, foot, curved hook, triangular light beam and colors.",
+      "robo548": "Outline-only edit of the existing Arduino Nano using image_gen: continuous moderately thicker charcoal contours (about 8px at 1024px width). Preserve blue PCB, silver mini-USB, two gold pin rows, central chip, reset button, component layout and tilt."
     }
   },
   "prompts": {
+    "new-year": "Precise edit target: the supplied existing Christmas tree website corner illustration. Preserve the exact same recognizable green tiered fir crown, gold top star, red and gold baubles, curved gold garland, palette and moderately thin continuous charcoal outlines. Change ONLY the lower support: REMOVE the red plant pot entirely. Replace it with a substantially LONGER straight natural brown tree trunk extending from the lowest branches toward the bottom edge. The exposed bare trunk below the LOWEST branch tips must occupy about 30 PERCENT of the full illustration height, long enough to remain visible above a 40px-high website snow overlay when the complete tree is shown just 200-300px tall. The bottom of this trunk will be covered by CSS snow, so draw a simple straight trunk down to near the bottom of the transparent canvas; do NOT draw snow, ground, roots, a pot, planter, pedestal or any other objects. Keep the full crown and all ornaments in the upper portion, with the same shape and proportions relative to each other, adjusting framing as needed to make room for the longer trunk. Tall portrait composition, complete top star and base visible with a small transparent safety margin. Genuine alpha-transparent background, opaque flat colors. No gradients, glow, shadows, checkerboard, lettering or added decoration. It must look like the same tree planted directly in the ground rather than standing in a flowerpot.",
     "67": "Edit target: minimalist wooden Tung Tung Sahur figure. Change ONLY the two dot eyes into small natural-looking eyes: modest horizontal almond shapes, opaque off-white sclera, brown irises, small dark pupils, fine upper eyelid lines, no exaggerated highlights. Eyes should be about 8 percent of wooden body's width each, not oversized. Keep every existing fine outline, wooden-log body shape, arms, legs, simple smile and bat pose. Also REMOVE all diffuse color outside the silhouette: absolutely clean alpha=0 outside figure with no brown halo, ambient blur or drop shadow. Subject is flat opaque honey brown with two fine wood lines, no shading or gradients. True transparent background, thin delicate contour illustration, full body portrait tightly framed. No new objects, text, extra expressions or checkerboard.",
     "548": "Use case: stylized-concept. Input photo is an identity and clothing/pose reference supplied by the user. Create ONE full-body Funko Pop-style collectible vinyl figure of the SAME man in the photo: older bald man, short gray mustache, strong eyebrows, recognizable face proportions translated to an oversized rounded-square vinyl toy head and small body. Large simple black bead eyes, no caricature mockery. Preserve white long-sleeved shirt, light blue necktie, dark navy trousers and black shoes. Keep exact relaxed pose: one hand in trouser pocket, the other holding a dark jacket slung over his shoulder; watch on the wrist. Minimal clean illustration of the vinyl figurine with fine dark outlines, simple flat color regions, white and blue clothing, muted warm natural skin. No packaging, no base pedestal, no lettering, no logos, no new props. Full head and shoes entirely visible, tall portrait framing with small transparent safety padding. Genuine TRANSPARENT background, opaque figure. No hallway, no realistic photo background, no gradient, no glossy highlights, no glow or cast shadow, no checkerboard.",
     "winter": "Edit target: the existing snowman illustration. Redraw it completely as a restrained minimalist illustration of an ORDINARY REAL-WORLD SNOWMAN, not a cute cartoon character. Exactly THREE separate round white snowballs stacked vertically: large bottom, medium torso, small head. Bare snow head, NO HAT and NO SCARF. Two very SMALL BLACK DOTS for coal eyes, small natural carrot nose, optional tiny dotted coal smile, two fine twig arms. NO big eyes, NO eye shine, NO eyebrows, NO open mouth, NO pink cheeks, no facial expression acting. Use fine cool-gray-blue contours, opaque white snow and at most one simple flat pale-blue shadow patch per ball. Minimal detail, no patterns, no accessories, no thick sticker border. Tall portrait isolated full snowman, near-tight crop with only 1-2 percent transparent margin at bottom and right, no part cut off. The complete subject stands on its largest snowball at bottom. True transparent background, opaque snowman. No scenery, base platform, gradients, glow, drop shadow, texture, text or checkerboard.",
@@ -31,8 +38,12 @@
     "autumn": "Previous autumn.png",
     "magic": "Previous magic.png"
   },
-  "usage": "Minimalist opaque illustrations on screens at least 1360px wide. Winter, summer and autumn are shifted left without changing vertical placement; spring is mirrored horizontally. Some illustrations remain tucked behind the edges. The magic broom is not clipped and leaves a 2px gap from the right and bottom edges (or article navigation). CSS maps the recorded source pixel bounds onto the display box without stretching.",
+  "usage": "Minimalist opaque illustrations on screens at least 1360px wide. Winter, summer and autumn are shifted left without changing vertical placement; spring is mirrored horizontally. Some illustrations remain tucked behind the edges. The magic broom is not clipped and leaves a 2px gap from the right and bottom edges (or article navigation). CSS maps the recorded source pixel bounds onto the display box without stretching. Theme 67 keeps the complete Sahur figure inside the viewport with 8px right/bottom gaps, and an 8px gap above the 63px article navigation.",
   "crop": {
+    "new-year": {
+      "source": [1024, 1536],
+      "bounds": [31, 20, 961, 1503]
+    },
     "minions": {
       "source": [736, 736],
       "bounds": [65, 12, 622, 707]
@@ -55,10 +66,10 @@
         1536
       ],
       "bounds": [
-        159,
-        26,
-        678,
-        1497
+        150,
+        20,
+        695,
+        1508
       ]
     },
     "winter": {
@@ -91,10 +102,10 @@
         1295
       ],
       "bounds": [
-        39,
-        126,
-        1108,
-        1126
+        37,
+        122,
+        1113,
+        1134
       ]
     },
     "autumn": {
@@ -103,10 +114,10 @@
         1536
       ],
       "bounds": [
-        21,
-        37,
-        820,
-        1466
+        18,
+        33,
+        828,
+        1475
       ]
     },
     "magic": {
@@ -139,10 +150,10 @@
         1536
       ],
       "bounds": [
-        139,
-        89,
-        744,
-        1399
+        132,
+        86,
+        756,
+        1407
       ]
     }
   }

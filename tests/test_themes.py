@@ -84,13 +84,51 @@ class ThemeMarkupTests(unittest.TestCase):
         self.assertIn('opacity: var(--theme-secondary-opacity);', css)
         secondary_css = re.search(r'html\[data-theme="67"\] \.season-background-secondary\s*\{([^}]+)', css).group(1)
         self.assertIn('filter: none;', secondary_css)
-        self.assertEqual(css.count('--theme-pattern-secondary:'), 1)
+        self.assertEqual(css.count('--theme-pattern-secondary:'), 2)
         data = Path('static/themes/67-character.png').read_bytes()
         self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n')
         width, height = struct.unpack('>II', data[16:24])
         self.assertGreaterEqual(width, 512)
         self.assertEqual(width, height)
         self.assertIn(data[25], (4, 6))
+
+    def test_new_year_alternates_baubles_and_stars_with_fixed_snow_and_top_trim(self):
+        css = Path('static/style.css').read_text(encoding='utf-8')
+        block = re.search(r':root\[data-theme="new-year"\]\s*\{([^}]+)', css).group(1)
+        self.assertIn('--theme-pattern: url("/static/themes/new-year.png")', block)
+        self.assertIn('--theme-pattern-secondary: url("/static/themes/new-year-stars.png")', block)
+        self.assertIn('--theme-pattern-filter: none;', block)
+        self.assertIn('html[data-theme="new-year"] .season-background-secondary,', css)
+        self.assertIn('html[data-theme="new-year"] body::before', css)
+        self.assertNotIn('html[data-theme="new-year"] .site-footer::after', css)
+        snow = re.search(r'html\[data-theme="new-year"\] body::after\s*\{([^}]+)', css).group(1)
+        self.assertIn('position: fixed;', snow)
+        self.assertIn('inset: auto 0 0;', snow)
+        article_rules = re.findall(r'html\[data-theme="new-year"\] \.article-bottom-nav::before\s*\{([^}]+)', css)
+        self.assertIn('pointer-events: none;', article_rules[0])
+        self.assertIn('position: absolute;', article_rules[-1])
+        self.assertIn('inset: auto 0 100%;', article_rules[-1])
+        for name in ('new-year-garland', 'new-year-snow'):
+            root = ET.parse(f'static/themes/{name}.svg').getroot()
+            self.assertEqual(root.tag, '{http://www.w3.org/2000/svg}svg')
+            self.assertIn(f'/static/themes/{name}.svg', css)
+            if name == 'new-year-garland':
+                wire = root.find('{http://www.w3.org/2000/svg}path')
+                self.assertEqual(wire.get('stroke'), '#93ad9e')
+                self.assertEqual(wire.get('stroke-width'), '1.2')
+        data = Path('static/themes/new-year-stars.png').read_bytes()
+        self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n')
+        width, height = struct.unpack('>II', data[16:24])
+        self.assertEqual(width, height)
+        self.assertIn(data[25], (4, 6))
+
+    def test_snow_outline_does_not_stroke_tile_sides(self):
+        root = ET.parse('static/themes/new-year-snow.svg').getroot()
+        fill, ridge, _ = root.findall('{http://www.w3.org/2000/svg}path')
+        self.assertIsNone(fill.get('stroke'))
+        self.assertEqual(ridge.get('fill'), 'none')
+        self.assertEqual(fill.get('d'), ridge.get('d') + 'V56H0Z')
+        self.assertTrue(ridge.get('d').endswith('Q624 32 640 32'))
 
     def test_robo_pattern_is_vector_art_from_the_reference(self):
         root = ET.parse('static/themes/robo548.svg').getroot()
@@ -145,6 +183,14 @@ class ThemeMarkupTests(unittest.TestCase):
                 self.assertAlmostEqual(float(size.group(2)), dimensions[1] / height * 100, places=5)
                 self.assertAlmostEqual(float(position.group(1)), x / (dimensions[0] - width) * 100, places=5)
                 self.assertAlmostEqual(float(position.group(2)), y / (dimensions[1] - height) * 100, places=5)
+
+    def test_67_corner_stays_inside_viewport_and_above_article_navigation(self):
+        css = Path('static/style.css').read_text(encoding='utf-8')
+        corner = re.search(r'html\[data-theme="67"\] \.season-background::after\s*\{([^}]+)', css).group(1)
+        self.assertIn('right: 8px;', corner)
+        self.assertIn('bottom: 8px;', corner)
+        article = re.search(r'html\[data-theme="67"\] \.article-page \.season-background::after\s*\{([^}]+)', css).group(1)
+        self.assertIn('bottom: 71px;', article)
 
     def test_minions_preserves_bear_colors_in_dark_mode(self):
         css = Path('static/dark.css').read_text(encoding='utf-8')
@@ -210,6 +256,10 @@ class ThemePageTests(unittest.TestCase):
 
 
 class ThemeAvailabilityTests(unittest.TestCase):
+    def test_new_year_can_be_enabled_independently(self):
+        with patch.dict(os.environ, {'ENABLED_THEMES': 'new-year'}):
+            self.assertEqual([value for value, _ in main.get_enabled_themes()], ['classic', 'new-year'])
+
     def test_missing_or_empty_setting_keeps_all_themes(self):
         for value in (None, '', '  '):
             with self.subTest(value=value), patch.dict(os.environ):

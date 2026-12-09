@@ -11,6 +11,7 @@ from urllib.parse import quote, unquote, urljoin, urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import knowledge
 import main
+import motor_research
 
 
 class Document(HTMLParser):
@@ -75,7 +76,7 @@ def check_content(directory=None, paths_directory=None):
     for path, message in path_problems:
         report('ERROR', path, message)
     documents.update({route['url']: Document(route['content']) for route in paths.values()})
-    routes = {'/', '/authors', '/bookmarks', '/updates', '/paths'} | set(documents) | {c['url'] for c in categories} | {a['url'] for a in authors.values()}
+    routes = {'/', '/authors', '/bookmarks', '/updates', '/paths', motor_research.ROUTE} | set(documents) | {c['url'] for c in categories} | {a['url'] for a in authors.values()}
 
     def validate_link(value, article, path, image=False):
         parsed = urlparse(value)
@@ -114,11 +115,16 @@ def check_content(directory=None, paths_directory=None):
                 profile = main.safe_join(main.AUTHORS_DIR, slug, 'profile.md')
                 if not profile or not Path(profile).is_file():
                     report('WARNING', path, f'unknown contributor: {slug}')
+        checklist_ids = set()
         for start, end, payload in knowledge.quiz_fences(body.splitlines()):
             try:
                 if end >= len(body.splitlines()):
                     raise ValueError('unclosed fence')
-                knowledge.validate_quiz(json.loads(payload))
+                config = knowledge.validate_quiz(json.loads(payload))
+                if config['type'] == 'checklist':
+                    if config['id'] in checklist_ids:
+                        raise ValueError(f'duplicate checklist id: {config["id"]}')
+                    checklist_ids.add(config['id'])
             except (ValueError, TypeError, RecursionError) as error:
                 report('ERROR', path, f'quiz near line {start+1}: {error}')
         term_parser = main.create_markdown_renderer(glossary)

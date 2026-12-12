@@ -8,6 +8,11 @@ import "./vendor/research/chart.umd.min.js";
 
 const root = document.querySelector("[data-motor-research]");
 const data = JSON.parse(document.getElementById("motor-research-data").textContent);
+// Older open pages can load a newer script before their HTML is refreshed.
+for (const item of data.series) {
+    for (const point of item.points) point.effective_pwm ??= item.mode === "INV_HIGH" ? 255 - point.pwm_duty : point.pwm_duty;
+    item.points.sort((a, b) => a.effective_pwm - b.effective_pwm);
+}
 const series = new Map(data.series.map(item => [item.id, item]));
 const palette = ["#3b82f6", "#c07814", "#0c9989", "#be4db9", "#e45748", "#7a69d1"];
 const color = item => palette[data.frequencies.indexOf(item.frequency) % palette.length];
@@ -26,6 +31,7 @@ const tooltip = $("[data-chart-tooltip]");
 let plot3d = null;
 let chart = null;
 let webgl = true;
+let exportingPNG = false;
 
 class MotorPlot {
     constructor(host) {
@@ -73,7 +79,7 @@ class MotorPlot {
             canvas.style.cursor = hit ? "pointer" : "grab";
             if (!hit) { tooltip.hidden = true; return; }
             const p = hit.point;
-            tooltip.textContent = `${label(hit.item)}\nШИМ: ${p.pwm_duty} / 255\nТики/с: ${number(p.ticks_per_sec)}\nТики: ${p.ticks} за ${p.duration_ms} мс${p.unexpected_sign ? "\nНеожиданный знак в исходном CSV" : ""}`;
+            tooltip.textContent = `${label(hit.item)}\nШИМ: ${p.effective_pwm} / 255\nИсходный pwm_duty: ${p.pwm_duty}\nТики/с: ${number(p.ticks_per_sec)}\nТики: ${p.ticks} за ${p.duration_ms} мс${p.unexpected_sign ? "\nНеожиданный знак в исходном CSV" : ""}`;
             tooltip.hidden = false;
             const box = $("[data-chart-stage]").getBoundingClientRect();
             tooltip.style.left = `${Math.max(4, Math.min(event.clientX - box.left + 12, box.width - tooltip.offsetWidth - 8))}px`;
@@ -106,7 +112,7 @@ class MotorPlot {
     }
 
     position(item, point) {
-        return new THREE.Vector3(-65 + point.pwm_duty / 255 * 130, speed(point) / data.speed_max * 90, this.frequency(item.frequency));
+        return new THREE.Vector3(-65 + point.effective_pwm / 255 * 130, speed(point) / data.speed_max * 90, this.frequency(item.frequency));
     }
 
     clear(group) {
@@ -300,11 +306,11 @@ function table() {
     head.replaceChildren(); body.replaceChildren();
     if (state.view !== "2d") return;
     const row = document.createElement("tr");
-    for (const name of ["ШИМ", ...state.selected.map(id => label(series.get(id)))]) {
+    for (const name of ["ШИМ (эффективный)", ...state.selected.map(id => label(series.get(id)))]) {
         const th = document.createElement("th"); th.scope = "col"; th.textContent = name; row.append(th);
     }
     head.append(row);
-    const points = state.selected.map(id => new Map(series.get(id).points.map(p => [p.pwm_duty, p])));
+    const points = state.selected.map(id => new Map(series.get(id).points.map(p => [p.effective_pwm, p])));
     const values = [...new Set(points.flatMap(map => [...map.keys()]))].sort((a, b) => a - b);
     for (const pwm of values) {
         const tr = document.createElement("tr");
@@ -316,34 +322,86 @@ function table() {
     }
 }
 
-function flat() {
-    if (state.view !== "2d") return;
+function flatConfig(image = false) {
     const datasets = state.selected.map(id => {
         const item = series.get(id);
         const seriesColor = comparisonColor(id);
-        return { label: label(item), data: item.points.map(p => ({ x: p.pwm_duty, y: speed(p), raw: p })),
+        return { label: label(item), data: item.points.map(p => ({ x: p.effective_pwm, y: speed(p), raw: p })),
             borderColor: seriesColor, backgroundColor: seriesColor, borderWidth: 2,
             borderDash: item.wheel === "R" ? [6, 4] : [], tension: 0,
             pointRadius: 3, pointHoverRadius: 5,
             pointBackgroundColor: item.points.map(p => p.unexpected_sign ? "#d43c3c" : seriesColor),
             pointStyle: item.points.map(p => p.unexpected_sign ? "triangle" : item.mode === "FWD" ? "circle" : "rectRot") };
     });
+    const ink = image ? "#202b3d" : token("text");
+    const muted = image ? "#526177" : token("muted");
+    const border = image ? "#d9dee8" : token("border");
     const options = {
-        responsive: true, maintainAspectRatio: false, animation: false,
-        interaction: { mode: "index", intersect: false },
-        plugins: { legend: { display: false }, tooltip: { callbacks: {
-            label: context => `${context.dataset.label}: ${number(context.parsed.y)} тиков/с (исходное: ${number(context.raw.raw.ticks_per_sec)})${context.raw.raw.unexpected_sign ? " · неожиданный знак" : ""}`,
+        responsive: !image, maintainAspectRatio: false, animation: false,
+        ...(image ? { devicePixelRatio: 1, layout: { padding: 32 }, font: { size: 16 } } : {}),
+        interaction: { mode: "nearest", axis: "x", intersect: false },
+        plugins: {
+            title: { display: image, text: "ШИМ и скорость двигателей БУБА", color: ink, font: { size: 26 }, padding: { bottom: 12 } },
+            subtitle: { display: image, text: [state.speed === "absolute" ? "Модуль скорости · тики энкодера за секунду" : "Скорость с исходным знаком · тики энкодера за секунду", "Прямой ШИМ: pwm_duty; обратный ШИМ: 255 − pwm_duty"], color: muted, font: { size: 16 }, padding: { bottom: 18 } },
+            legend: { display: image, position: "bottom", labels: { color: ink, padding: 24, font: { size: 16 } } },
+            tooltip: { enabled: !image, callbacks: {
+            label: context => `${context.dataset.label}: ${number(context.parsed.y)} тиков/с (исходное: ${number(context.raw.raw.ticks_per_sec)}; pwm_duty: ${context.raw.raw.pwm_duty})${context.raw.raw.unexpected_sign ? " · неожиданный знак" : ""}`,
             title: items => `ШИМ ${items[0]?.parsed.x} / 255`
         } } },
         scales: {
-            x: { type: "linear", min: 0, max: 255, title: { display: true, text: "ШИМ · pwm_duty (0–255)", color: token("text") }, ticks: { color: token("muted") }, grid: { color: token("border") } },
+            x: { type: "linear", min: 0, max: 255, title: { display: true, text: "ШИМ (0–255)", color: ink }, ticks: { color: muted }, grid: { color: border } },
             y: { min: state.speed === "absolute" ? 0 : -data.speed_max, max: data.speed_max,
-                title: { display: true, text: "Скорость, тики/с", color: token("text") }, ticks: { color: token("muted") }, grid: { color: token("border") } }
+                title: { display: true, text: state.speed === "absolute" ? "Модуль скорости, тики/с" : "Скорость, тики/с", color: ink }, ticks: { color: muted }, grid: { color: border } }
         }
     };
-    if (!chart) chart = new window.Chart($("[data-flat-canvas]"), { type: "line", data: { datasets }, options });
-    else { chart.data.datasets = datasets; chart.options = options; chart.update("none"); chart.resize(); }
-    $("[data-flat-canvas]").ariaLabel = `Скорость от ШИМ: ${datasets.map(d => d.label).join(", ")}`;
+    return { type: "line", data: { datasets }, options };
+}
+
+function flat() {
+    if (state.view !== "2d") return;
+    const config = flatConfig();
+    if (!chart) chart = new window.Chart($("[data-flat-canvas]"), config);
+    else { chart.data.datasets = config.data.datasets; chart.options = config.options; chart.update("none"); chart.resize(); }
+    $("[data-flat-canvas]").ariaLabel = `Скорость от ШИМ: ${config.data.datasets.map(d => d.label).join(", ")}`;
+}
+
+async function exportPNG() {
+    if (exportingPNG || state.view !== "2d" || !state.selected.length) return;
+    const button = $("[data-export-png]");
+    exportingPNG = true;
+    button.disabled = true;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1800;
+    canvas.height = 1100;
+    const filename = `motor-pwm_${state.speed}_${state.selected.map(id => id.replaceAll(":", "-")).join("__")}.png`;
+    let imageChart;
+    try {
+        const config = flatConfig(true);
+        config.plugins = [{ id: "exportBackground", beforeDraw(instance) {
+            const ctx = instance.ctx;
+            ctx.save();
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, instance.width, instance.height);
+            ctx.restore();
+        } }];
+        imageChart = new window.Chart(canvas, config);
+        const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error("PNG encoding failed")), "image/png"));
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        $("[data-research-status]").textContent = "PNG готов · 1800 × 1100";
+    } catch (error) {
+        $("[data-research-status]").textContent = "Не удалось создать PNG. Попробуйте ещё раз.";
+    } finally {
+        imageChart?.destroy();
+        exportingPNG = false;
+        button.disabled = false;
+    }
 }
 
 function update() {
@@ -355,6 +413,8 @@ function update() {
     all("[data-mode]").forEach(button => { button.setAttribute("aria-pressed", button.dataset.mode === state.mode); });
     all("[data-3d-only]").forEach(node => { node.hidden = state.view !== "3d"; });
     $("[data-camera-reset]").hidden = state.view !== "3d";
+    $("[data-export-png]").hidden = state.view !== "2d";
+    $("[data-export-png]").disabled = exportingPNG || !state.selected.length;
     $("[data-three-stage]").hidden = state.view !== "3d";
     $("[data-flat-stage]").hidden = state.view !== "2d";
     $("[data-chart-empty]").hidden = state.view !== "3d" || visible().length !== 0;
@@ -398,6 +458,7 @@ $("[data-series-select]").addEventListener("change", event => {
     else if (state.selected.length < 4 && !state.selected.includes(id)) { state.selected.push(id); update(); }
 });
 $("[data-camera-reset]").addEventListener("click", () => plot3d?.reset());
+$("[data-export-png]").addEventListener("click", exportPNG);
 try { plot3d = new MotorPlot($("[data-three-stage]")); }
 catch (error) { useFlatFallback(); }
 new MutationObserver(() => update()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-color-mode"] });

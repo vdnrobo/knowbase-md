@@ -69,7 +69,7 @@ ARTICLES_DIR = "./articles"
 STATIC_DIR = "./static"
 ANNOUNCEMENT_FILE = "./announcement.md"
 FAVICON_FILE = "./favicon.ico"
-SITE_VERSION = "2.1.0"
+SITE_VERSION = "2.2.0"
 SITE_THEMES = (
     ("classic", "Классическая"),
     ("winter", "Зимняя"),
@@ -444,7 +444,7 @@ def get_article_title(content, fallback):
     for line in strip_leading_html_comments(content).splitlines():
         match = re.match(r"^#\s+(.+?)\s*$", line)
         if match:
-            return match.group(1).strip()
+            return re.sub(r"\s+\{(?=[^{}]*#[^{}\s]+)[^{}]*\}\s*$", "", match.group(1)).strip()
 
     return fallback
 

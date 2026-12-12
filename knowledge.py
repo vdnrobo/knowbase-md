@@ -13,6 +13,8 @@ from markdown.extensions import Extension
 from markdown.inlinepatterns import InlineProcessor
 from markdown.preprocessors import Preprocessor
 from markdown.treeprocessors import Treeprocessor
+from markdown.treeprocessors import InlineProcessor as InlineTreeprocessor
+from markdown.util import Registry
 
 
 RELATIONS = {'requires': 'Перед чтением', 'related': 'По теме', 'next': 'Дальше'}
@@ -259,6 +261,21 @@ class QuizPreprocessor(Preprocessor):
         return lines
 
 
+def render_glossary_inline(text):
+    """Render code spans and escapes only; other markup remains literal text."""
+    renderer = Markdown()
+    patterns = renderer.inlinePatterns
+    renderer.inlinePatterns = Registry()
+    for name, priority in (('backtick', 190), ('escape', 180)):
+        renderer.inlinePatterns.register(patterns[name], name, priority)
+    root = ET.Element('div')
+    paragraph = ET.SubElement(root, 'p')
+    paragraph.text = text
+    InlineTreeprocessor(renderer).run(root)
+    renderer.treeprocessors['unescape'].run(root)
+    return renderer.serializer(paragraph)[3:-4]
+
+
 class GlossaryInlineProcessor(InlineProcessor):
     ANCESTOR_EXCLUDES = ('a', 'code', 'pre', 'button')
 
@@ -268,11 +285,15 @@ class GlossaryInlineProcessor(InlineProcessor):
         if not entry:
             self.md.knowledge_unknown_terms.add(key)
             return label or key, match.start(0), match.end(0)
+        # Markdown preserves entities in attributes: protect those inside markup
+        # for one additional HTML decoding step when the browser reads dataset.
         element = ET.Element('button', {
             'type': 'button', 'class': 'glossary-term', 'data-term-title': entry['title'],
             'data-term-definition': entry['definition'], 'data-term-url': entry['url'],
+            'data-term-title-html': html.escape(render_glossary_inline(entry['title']), quote=True),
+            'data-term-definition-html': html.escape(render_glossary_inline(entry['definition']), quote=True),
         })
-        element.text = label or entry['title']
+        element.text = label or self.md.htmlStash.store(render_glossary_inline(entry['title']))
         return element, match.start(0), match.end(0)
 
 

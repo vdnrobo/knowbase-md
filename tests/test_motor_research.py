@@ -49,11 +49,29 @@ class MotorDataTests(unittest.TestCase):
         self.assertEqual(data["unexpected_signs"], 2)
         for series in data["series"]:
             self.assertEqual(len(series["points"]), 25)
-            self.assertEqual([r["pwm_duty"] for r in series["points"]], list(range(10, 251, 10)))
+            pwm = list(range(10, 251, 10))
+            self.assertEqual([r["pwm_duty"] for r in series["points"]], pwm if series['mode'] == 'FWD' else pwm[::-1])
+            self.assertEqual([r["effective_pwm"] for r in series["points"]], pwm if series['mode'] == 'FWD' else list(range(5, 246, 10)))
         right = next(s for s in data["series"] if s["id"] == "FWD:R:100")
         self.assertEqual([r["ticks_per_sec"] for r in right["points"][:2]], [-57., -100.])
         inverse = next(s for s in data["series"] if s["id"] == "INV_HIGH:L:100")
         self.assertLess(inverse["points"][0]["ticks_per_sec"], 0)
+
+    def test_inverse_pwm_is_transformed_without_modifying_source_measurements(self):
+        rows = [dict(self.rows[0], mode=mode, pwm_duty=pwm, ticks=-100 if mode == 'INV_HIGH' else 100,
+                     ticks_per_sec=-100. if mode == 'INV_HIGH' else 100.)
+                for mode in ('FWD', 'INV_HIGH') for pwm in (0, 64, 255)]
+        path = write_csv(self.root, rows)
+        before = path.read_bytes()
+        data = motor_research.load_data(self.root)
+        self.assertEqual(path.read_bytes(), before)
+        originals = {(r['mode'], r['pwm_duty']): r for r in rows}
+        for series in data['series']:
+            self.assertEqual([r['effective_pwm'] for r in series['points']], sorted(r['effective_pwm'] for r in series['points']))
+            for point in series['points']:
+                original = originals[(point['mode'], point['pwm_duty'])]
+                self.assertEqual({field: point[field] for field in motor_research.FIELDS}, original)
+                self.assertEqual(point['effective_pwm'], 255 - original['pwm_duty'] if series['mode'] == 'INV_HIGH' else original['pwm_duty'])
 
     def test_uses_duration_instead_of_assuming_one_second(self):
         row = dict(self.rows[0], duration_ms=500, ticks=25, ticks_per_sec=50.)
@@ -95,6 +113,8 @@ class MotorDataTests(unittest.TestCase):
         self.assertIn('/static/motor-research.js', page)
         self.assertIn('/02-BOOBA/files/motor_inv_high_sweep.csv', page)
         self.assertIn('<noscript>', page)
+        self.assertIn('data-export-png hidden', page)
+        self.assertIn('255 − pwm_duty', page)
 
 
 class MotorPageTests(unittest.TestCase):

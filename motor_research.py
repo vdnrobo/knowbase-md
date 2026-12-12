@@ -37,6 +37,7 @@ def load_data(articles_dir):
                 if key in keys:
                     raise ValueError("duplicate measurement")
                 keys.add(key)
+                row["effective_pwm"] = 255 - row["pwm_duty"] if row["mode"] == "INV_HIGH" else row["pwm_duty"]
                 row["unexpected_sign"] = (row["mode"] == "FWD" and speed < 0) or (row["mode"] == "INV_HIGH" and speed > 0)
                 series_id = f'{row["mode"]}:{row["wheel"]}:{row["freq_hz"]}'
                 series = groups.setdefault(series_id, {"id": series_id, "mode": row["mode"], "wheel": row["wheel"], "frequency": row["freq_hz"], "points": []})
@@ -48,7 +49,7 @@ def load_data(articles_dir):
         raise ValueError("CSV has no measurements")
     series = sorted(groups.values(), key=lambda s: (s["mode"], s["frequency"], s["wheel"]))
     for group in series:
-        group["points"].sort(key=lambda row: row["pwm_duty"])
+        group["points"].sort(key=lambda row: row["effective_pwm"])
     return {
         "series": series,
         "frequencies": sorted({r["freq_hz"] for r in rows}),
@@ -86,6 +87,7 @@ def render(data):
           <button type="button" data-speed="signed" aria-pressed="false">Со знаком</button>
         </div>
         <button class="reader-icon-button" type="button" data-camera-reset title="Сбросить положение камеры" aria-label="Сбросить положение камеры"><img class="ui-icon" src="/static/icons/rotate-ccw.svg" alt=""></button>
+        <button class="research-export" type="button" data-export-png hidden><img class="ui-icon" src="/static/icons/download.svg" alt="">Скачать PNG</button>
       </div>
       <div class="research-filters" data-3d-only hidden>
         <div class="research-segment" role="group" aria-label="Режим двигателя">
@@ -123,9 +125,9 @@ def render(data):
     <section class="research-notes">
       <h2>Что измерялось</h2>
       <p>Прогон выполнен на роботе БУБА: отдельно для левого и правого колеса, двух режимов управления и частот 100, 250, 500, 1000, 2000 и 5000 Гц. В исходном наборе каждый замер длится 1000 мс, поэтому число тиков за замер численно совпадает с тиками в секунду.</p>
-      <p><strong>Прямой ШИМ:</strong> один вход драйвера равен 0, на второй подаётся ШИМ. <strong>Обратный ШИМ:</strong> один вход постоянно равен 1, на второй подаётся ШИМ. Ось ШИМ в обоих случаях показывает исходный <code>pwm_duty</code> в диапазоне 0–255, без замены на <code>255 − pwm_duty</code>.</p>
+      <p><strong>Прямой ШИМ:</strong> один вход драйвера равен 0, на второй подаётся ШИМ. <strong>Обратный ШИМ:</strong> один вход постоянно равен 1, на второй подаётся ШИМ. Для сравнения режимов по оси ШИМ откладывается эффективное значение: <code>pwm_duty</code> для прямого и <code>255 − pwm_duty</code> для обратного. Эта шкала используется на графиках и в таблице; исходное значение доступно в подсказке точки. CSV сохраняется без изменений.</p>
       <h2>Что видно в этом прогоне</h2>
-      <p>Для прямого ШИМ характер зависимости на малых значениях ШИМ меняется с частотой; показания двух колёс различаются. При обратном ШИМ модуль скорости уменьшается с ростом <code>pwm_duty</code>, а кривые разных частот расположены близко друг к другу.</p>
+      <p>Для прямого ШИМ характер зависимости на малых значениях ШИМ меняется с частотой; показания двух колёс различаются. При обратном ШИМ модуль скорости растёт с увеличением эффективного ШИМ <code>255 − pwm_duty</code>, а кривые разных частот расположены близко друг к другу. Преобразование горизонтальной оси не меняет измеренные скорости и не подгоняет точки под прямую.</p>
       <p class="research-observation">В исходном файле есть {data['unexpected_signs']} измерения с неожиданным знаком: при прямом ШИМ у правого колеса на 100 Гц при ШИМ 10 и 20 записаны −57 и −100 тиков/с. Они сохранены, отмечены на графиках и не объявляются ошибками без дополнительной проверки.</p>
       <h2>Ограничения исследования</h2>
       <p>На каждое сочетание параметров приходится один замер. Доверительные интервалы и повторяемость по этим данным не определяются. Нулевые и единичные отсчёты не задают достоверный порог трогания. Линии соединяют измеренные точки без сглаживания и не описывают поверхность между частотами.</p>

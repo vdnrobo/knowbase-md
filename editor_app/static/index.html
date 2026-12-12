@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Редактор — knowbase</title>
+  <link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/editor/editor.css"><link rel="stylesheet" href="/editor/blocks.css">
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="/"><img src="/favicon.ico" width="28" height="28" alt=""><strong>knowbase</strong><span>Редактор</span></a>
+    <div class="header-actions"><button data-action="new" title="Новая статья"><i data-icon="file-plus"></i><span>Создать</span></button><button data-action="save" class="primary"><i data-icon="save"></i>Сохранить</button><button data-action="deploy"><i data-icon="upload-cloud"></i>Выгрузить</button><button data-action="settings" class="icon-button" title="Настройки"><i data-icon="settings"></i></button><button data-action="theme" class="icon-button" title="Светлое или тёмное оформление"><i data-icon="moon"></i></button></div>
+  </header>
+  <div class="app-layout">
+    <aside class="sidebar" aria-label="Материалы">
+      <div class="sidebar-title"><strong>Материалы</strong><button data-action="category-new" class="icon-button" title="Новый раздел"><i data-icon="folder-plus"></i></button><button data-action="refresh" class="icon-button" title="Обновить список"><i data-icon="refresh-cw"></i></button><button data-action="catalog" class="icon-button mobile-catalog" title="Закрыть материалы"><i data-icon="x"></i></button></div>
+      <label class="search"><i data-icon="search"></i><input id="catalog-search" placeholder="Найти статью…" aria-label="Поиск статей"></label>
+      <nav id="catalog" aria-label="Категории и статьи"></nav>
+      <div class="sidebar-tools"><button data-action="booba"><i data-icon="box"></i>Детали БУБА</button><button data-action="trash-list"><i data-icon="trash-2"></i>Корзина</button><button data-action="glossary"><i data-icon="book-open"></i>Глоссарий</button></div>
+    </aside>
+    <main class="workspace">
+      <div id="document-tabs" class="document-tabs" role="tablist" aria-label="Открытые статьи"></div>
+      <div class="workspace-heading"><button data-action="catalog" class="icon-button mobile-catalog" title="Открыть материалы"><i data-icon="book-open"></i></button><div class="breadcrumb" id="document-path">Статьи</div><div class="view-tabs" role="tablist" aria-label="Вид документа"><button data-view="visual" aria-selected="true">Редактор</button><button data-view="source">Markdown</button><button data-view="preview">Предпросмотр</button><button data-view="diff">Изменения</button></div><button data-action="properties" class="icon-button" title="Панель свойств"><i data-icon="panel-right"></i></button><button data-action="article-menu" class="icon-button" title="Действия со статьёй"><i data-icon="ellipsis"></i></button></div>
+      <div id="toolbar" class="toolbar" aria-label="Форматирование">
+        <button data-command="undo" title="Отменить"><i data-icon="undo-2"></i></button><button data-command="redo" title="Повторить"><i data-icon="redo-2"></i></button><span class="separator"></span>
+        <select id="block-type" aria-label="Стиль абзаца"><option value="0">Текст</option><option value="1">Заголовок 1</option><option value="2">Заголовок 2</option><option value="3">Заголовок 3</option><option value="4">Заголовок 4</option><option value="5">Заголовок 5</option><option value="6">Заголовок 6</option></select>
+        <button data-command="bold" title="Полужирный"><i data-icon="bold"></i></button><button data-command="italic" title="Курсив"><i data-icon="italic"></i></button><button data-command="code" title="Строчный код"><i data-icon="code"></i></button><span class="separator"></span>
+        <button data-command="bulletList" title="Маркированный список"><i data-icon="list"></i></button><button data-command="orderedList" title="Нумерованный список"><i data-icon="list-ordered"></i></button><button data-command="blockquote" title="Цитата"><i data-icon="quote"></i></button><button data-command="link" title="Ссылка на статью или параграф"><i data-icon="link"></i></button><button data-command="image" title="Изображение"><i data-icon="image"></i></button><button data-command="table" title="Таблица"><i data-icon="table-2"></i></button><button data-command="insert" title="Вставить блок"><i data-icon="circle-plus"></i></button><span class="toolbar-spacer"></span><button data-command="find" title="Поиск и замена"><i data-icon="search"></i></button>
+      </div>
+      <div id="empty-state" class="empty-state"><i data-icon="file-text"></i><h1>Материалы</h1><button data-action="new"><i data-icon="file-plus"></i>Новая статья</button></div>
+      <div id="editor-area" class="editor-area" hidden>
+        <div id="visual-pane" class="editor-pane"><div id="rich-editor" class="paper"></div></div>
+        <div id="source-pane" class="editor-pane source-pane" hidden></div>
+        <iframe id="preview-pane" class="preview-pane" title="Предпросмотр статьи" sandbox="allow-scripts" hidden></iframe>
+        <section id="diff-pane" class="editor-pane diff-pane" aria-label="Изменения документа" hidden></section>
+      </div>
+      <footer class="statusbar"><span id="save-status" role="status">Подключение…</span><span id="word-count"></span><button data-action="check"><i data-icon="check-check"></i><span id="problem-count">Проверка</span></button></footer>
+    </main>
+    <aside id="inspector" class="inspector" aria-label="Свойства документа">
+      <div class="inspector-tabs"><button data-inspector="properties" aria-selected="true">Свойства</button><button data-inspector="outline">Содержание</button><button data-inspector="problems">Проблемы</button></div>
+      <div id="inspector-content"></div>
+    </aside>
+  </div>
+  <dialog id="modal"><form method="dialog" id="modal-form"><header><h2 id="modal-title"></h2><button type="button" id="modal-close" class="icon-button" aria-label="Закрыть"><i data-icon="x"></i></button></header><div id="modal-body"></div><div id="modal-error" class="form-error" role="alert"></div><footer id="modal-actions"></footer></form></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <input id="file-picker" type="file" hidden>
+  <script>window.EDITOR_BOOTSTRAP = __BOOTSTRAP__;</script>
+  <script type="module" src="/editor/editor.js"></script>
+</body>
+</html>

@@ -10,3 +10,5 @@ announcement.md
 authors/
 learning-paths/
 data/
+editor_app/node_modules/
+editor_app/.cache/

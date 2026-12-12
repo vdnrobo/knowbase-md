@@ -1,0 +1,30 @@
+{
+  "name": "knowbase-local-editor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild frontend/app.js --bundle --minify --format=esm --target=es2022 --outfile=static/editor.js --legal-comments=linked && esbuild frontend/highlight-entry.js --bundle --minify --format=iife --target=es2022 --outfile=static/vendor/highlight.js --legal-comments=linked",
+    "test": "node --test frontend/*.test.js"
+  },
+  "dependencies": {
+    "@tiptap/core": "3.14.0",
+    "@tiptap/starter-kit": "3.14.0",
+    "@tiptap/extension-table": "3.14.0",
+    "@tiptap/extension-image": "3.14.0",
+    "@tiptap/extension-code-block-lowlight": "3.14.0",
+    "@tiptap/extension-code-block": "3.14.0",
+    "lowlight": "3.3.0",
+    "@codemirror/commands": "6.10.2",
+    "@codemirror/lang-markdown": "6.5.0",
+    "@codemirror/language": "6.12.1",
+    "@codemirror/search": "6.5.11",
+    "@codemirror/state": "6.5.4",
+    "@codemirror/view": "6.38.8",
+    "lucide": "0.468.0",
+    "highlight.js": "11.9.0",
+    "markdown-it": "14.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.1"
+  }
+}

@@ -361,9 +361,18 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    function glossaryText(node, markup, fallback) {
+        if (typeof markup === "string" && window.DOMPurify) {
+            node.innerHTML = window.DOMPurify.sanitize(markup, { ALLOWED_TAGS: ["code"], ALLOWED_ATTR: [] });
+        } else node.textContent = fallback;
+    }
     document.querySelectorAll(".glossary-term").forEach(term => term.addEventListener("click", () => {
         const modal = dialog(term.dataset.termTitle);
-        modal.body.append(element("p", "", term.dataset.termDefinition));
+        glossaryText(modal.heading, term.dataset.termTitleHtml, term.dataset.termTitle);
+        modal.node.setAttribute("aria-label", modal.heading.textContent);
+        const definition = element("p");
+        glossaryText(definition, term.dataset.termDefinitionHtml, term.dataset.termDefinition);
+        modal.body.append(definition);
         const target = term.dataset.termUrl;
         if (target) {
             try {

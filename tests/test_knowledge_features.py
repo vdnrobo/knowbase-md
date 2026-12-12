@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 import unittest
+from html.parser import HTMLParser
 from urllib.parse import quote, urlencode
 from http.client import HTTPConnection
 from http.cookies import SimpleCookie
@@ -17,6 +18,33 @@ import test_category_pages
 
 
 class KnowledgeRenderingTests(unittest.TestCase):
+    def test_glossary_code_spans_preserve_literal_html_and_escapes(self):
+        self.assertEqual(knowledge.render_glossary_inline('Use `foo(<x>)` & <b>text</b>'),
+                         'Use <code>foo(&lt;x&gt;)</code> &amp; &lt;b&gt;text&lt;/b&gt;')
+        self.assertEqual(knowledge.render_glossary_inline('Use ``a`b`` and `x`'),
+                         'Use <code>a`b</code> and <code>x</code>')
+        self.assertEqual(knowledge.render_glossary_inline(r'Use \`literal\`'), 'Use `literal`')
+        self.assertEqual(knowledge.render_glossary_inline('**text** [link](url)'), '**text** [link](url)')
+
+    def test_glossary_formatted_attributes_survive_browser_decoding(self):
+        entry = {'title': '`Pin<T>`', 'definition': 'Use `foo(<x>)` & <img src=x onerror=bad()>', 'url': ''}
+        body, _ = main.render_markdown('[[pin]] [[pin|`read()`]]', {'pin': entry})
+        class Buttons(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.values = []
+            def handle_starttag(self, tag, attrs):
+                if tag == 'button': self.values.append(dict(attrs))
+        parsed = Buttons()
+        parsed.feed(body)
+        self.assertEqual(len(parsed.values), 2)
+        for attributes in parsed.values:
+            self.assertEqual(attributes['data-term-title-html'], '<code>Pin&lt;T&gt;</code>')
+            self.assertEqual(attributes['data-term-definition-html'], knowledge.render_glossary_inline(entry['definition']))
+        self.assertIn('<code>Pin&lt;T&gt;</code></button>', body)
+        self.assertIn('<code>read()</code></button>', body)
+        self.assertNotIn('<img src=x', body)
+
     def test_metadata_does_not_change_legacy_defaults(self):
         meta, body = main.parse_article_metadata('<!-- requires: /a/b#x -->\n<!-- updated: 2026-11-23 -->\n<!-- update-note: New version -->\n<!-- protected -->\n<!-- authors: vdn -->\n# Title')
         self.assertTrue(meta['protected'])
